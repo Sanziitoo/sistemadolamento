@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema - Hollow Knight: Lamento</title>
+  <link rel="icon" type="image/png" href="assets/Cabeça Logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Trajan+Pro:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="ambient-spores" class="ambient-spores" aria-hidden="true"></canvas>
+
+  <main class="viewport" id="app">
+    <section id="menu-screen" class="screen is-active" aria-label="Menu principal">
+      <header class="title-block">
+        <img
+          src="assets/Hklamentologo.png"
+          alt="Hollow Knight: Lamento"
+          class="brand-logo"
+        />
+      </header>
+
+      <nav class="action-layout" aria-label="Ações">
+        <div class="row-upper">
+          <button type="button" class="action-btn action-btn--img" data-action="defender" aria-label="DEFENDER">
+            <img src="assets/defenderbotao.png" alt="DEFENDER" class="btn-graphic" />
+          </button>
+          <button type="button" class="action-btn action-btn--img" data-action="atacar" aria-label="ATACAR">
+            <img src="assets/atacarbotao.png" alt="ATACAR" class="btn-graphic" />
+          </button>
+          <button type="button" class="action-btn action-btn--img" data-action="esquivar" aria-label="ESQUIVAR">
+            <img src="assets/esquivarbotao.png" alt="ESQUIVAR" class="btn-graphic" />
+          </button>
+        </div>
+        <div class="row-lower">
+          <button type="button" class="action-btn action-btn--img" data-action="curar" aria-label="CURAR">
+            <img src="assets/curarbotao.png" alt="CURAR" class="btn-graphic" />
+          </button>
+          <button type="button" class="action-btn action-btn--img" data-action="fugir" aria-label="FUGIR">
+            <img src="assets/fugirbotao.png" alt="FUGIR" class="btn-graphic" />
+          </button>
+        </div>
+      </nav>
+
+      <p class="status-line" id="status-line" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="attack-screen" class="screen" aria-label="Seu Ataque">
+      <div class="screen-bar">
+        <button type="button" class="nav-link" id="btn-return">← RETORNAR</button>
+      </div>
+
+      <div id="lockpick-view" class="lockpick-view">
+        <div class="view-heading">
+          <img
+            src="assets/tentativadeataque.png"
+            alt="Tentativa de ataque"
+            class="stage-graphic"
+          />
+        </div>
+
+        <div class="pips" aria-label="Acerto">
+          <span class="pip" data-index="0">
+            <img src="assets/lanterna.png" alt="" class="pip-lantern" />
+          </span>
+        </div>
+
+        <div class="lock-frame">
+          <div class="lock-rail" id="lock-rail">
+            <div class="lock-zone" id="lock-zone"></div>
+            <div class="lock-needle" id="lock-needle"></div>
+          </div>
+          <div class="lock-caption">
+            <span id="lock-step">ACERTO 0 / 1</span>
+            <span id="lock-state">ALINHE E ATINJA</span>
+          </div>
+        </div>
+
+        <button type="button" class="action-btn action-btn--framed" id="btn-hit">
+          ATINGIR
+        </button>
+      </div>
+
+      <div id="lore-dialogue-view" class="lore-dialogue-view is-hidden" aria-live="polite">
+        <p class="lore-dialogue-text" id="lore-dialogue-text">
+          O golpe encontrou seu destino... que se revele a ruína.
+        </p>
+      </div>
+
+      <div id="style-select-view" class="style-select-view is-hidden">
+        <span class="attack-style-heading">Selecione sua forma de ataque</span>
+        <div class="attack-style-options" role="group" aria-label="Forma de ataque">
+          <button type="button" class="style-btn" data-style="ferrao">Ferrão</button>
+          <button type="button" class="style-btn" data-style="alma">Alma</button>
+        </div>
+        <button
+          type="button"
+          class="action-btn action-btn--framed"
+          id="btn-confirm-style"
+          disabled
+        >
+          CONTINUAR
+        </button>
+      </div>
+
+      <div id="dice-view" class="dice-view is-hidden">
+        <div class="dice-stage-grid">
+          <div class="dice-spacer" aria-hidden="true"></div>
+
+          <div class="dice-center-col">
+            <p class="locked-style-badge" id="locked-style-badge">FORMA: —</p>
+
+            <div class="arcane-controls">
+              <div class="arcane-group">
+                <span class="arcane-label">DADO</span>
+                <div class="die-list" id="die-list">
+                  <button type="button" class="die-btn" data-sides="4">D4</button>
+                  <button type="button" class="die-btn" data-sides="6">D6</button>
+                  <button type="button" class="die-btn" data-sides="8">D8</button>
+                  <button type="button" class="die-btn" data-sides="10">D10</button>
+                  <button type="button" class="die-btn" data-sides="12">D12</button>
+                  <button type="button" class="die-btn is-selected" data-sides="20">D20</button>
+                </div>
+              </div>
+
+              <div class="arcane-group">
+                <label for="dice-count" class="arcane-label">QUANTIDADE</label>
+                <div class="count-box">
+                  <button type="button" class="count-step" id="btn-dec" aria-label="Diminuir">−</button>
+                  <input type="number" id="dice-count" class="count-input" min="1" max="30" value="1" />
+                  <button type="button" class="count-step" id="btn-inc" aria-label="Aumentar">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="dice-actions">
+              <button type="button" class="action-btn action-btn--framed" id="btn-roll">
+                LANÇAR
+              </button>
+            </div>
+
+            <div class="arcane-outcome is-hidden" id="arcane-outcome" aria-live="polite">
+              <span class="arcane-total" id="dice-total">—</span>
+              <div class="rolls-wrap" id="dice-rolls"></div>
+            </div>
+          </div>
+
+          <aside class="charms-panel is-visible" id="charms-panel" aria-label="Charms de ataque">
+            <span class="charms-title">Selecione seu Buff de Ataque (Charms)</span>
+            <div class="charms-list" id="charms-list"></div>
+            <p class="charms-note is-hidden" id="charms-note" aria-live="polite"></p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="defend-screen" class="screen" aria-label="Sua Defesa">
+      <div class="screen-bar">
+        <button type="button" class="nav-link" id="btn-defend-return">← RETORNAR</button>
+      </div>
+
+      <div id="defend-qte-view" class="defend-qte-view">
+        <div id="defend-masks" class="defend-masks" aria-label="Máscaras de vida"></div>
+        <div id="defend-qte-progress" class="defend-qte-progress">LETRA 1 / 7</div>
+
+        <div class="qte-arena" role="button" tabindex="0" aria-label="Executar defesa no momento exato">
+          <div id="qte-outer-ring" class="qte-outer-ring" aria-hidden="true"></div>
+          <div id="qte-inner-ring" class="qte-inner-ring" aria-hidden="true"></div>
+          <span id="qte-letter" class="qte-letter">R</span>
+        </div>
+
+        <div id="defend-qte-status" class="status-line">PRESSIONE A LETRA NO MOMENTO EXATO</div>
+      </div>
+
+      <div id="defend-dialogue-view" class="lore-dialogue-view is-hidden" aria-live="polite">
+        <p id="defend-dialogue-text" class="lore-dialogue-text"></p>
+      </div>
+
+      <div id="defend-dice-view" class="dice-view is-hidden">
+        <div class="defend-dice-inner">
+          <h2 id="defend-dice-title" class="defend-dice-title">Defenda-se ou Morra</h2>
+
+          <div class="arcane-controls">
+            <div class="arcane-group">
+              <span class="arcane-label">DADO</span>
+              <div class="die-list" id="defend-die-list">
+                <button type="button" class="die-btn" data-sides="4">D4</button>
+                <button type="button" class="die-btn" data-sides="6">D6</button>
+                <button type="button" class="die-btn" data-sides="8">D8</button>
+                <button type="button" class="die-btn" data-sides="10">D10</button>
+                <button type="button" class="die-btn" data-sides="12">D12</button>
+                <button type="button" class="die-btn is-selected" data-sides="20">D20</button>
+              </div>
+            </div>
+
+            <div class="arcane-group">
+              <label for="defend-dice-count" class="arcane-label">QUANTIDADE</label>
+              <div class="count-box">
+                <button type="button" class="count-step" id="defend-btn-dec" aria-label="Diminuir">−</button>
+                <input type="number" id="defend-dice-count" class="count-input" min="1" max="30" value="1" />
+                <button type="button" class="count-step" id="defend-btn-inc" aria-label="Aumentar">+</button>
+              </div>
+            </div>
+
+            <div class="dice-actions">
+              <button type="button" class="action-btn action-btn--framed" id="defend-btn-roll">
+                LANÇAR
+              </button>
+            </div>
+
+            <div class="arcane-outcome is-hidden" id="defend-arcane-outcome" aria-live="polite">
+              <span class="arcane-total" id="defend-dice-total">—</span>
+              <div class="rolls-wrap" id="defend-dice-rolls"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="dodge-screen" class="screen" aria-label="Sua Esquiva">
+      <div class="screen-bar">
+        <button type="button" class="nav-link" id="btn-dodge-return">← RETORNAR</button>
+      </div>
+
+      <div id="dodge-arena-view" class="dodge-view">
+        <div id="dodge-masks" class="defend-masks" aria-label="Máscaras de vida"></div>
+        <div id="dodge-timer" class="defend-qte-progress">RESISTIR: 10.0S</div>
+
+        <div id="dodge-arena" class="dodge-arena" role="region" aria-label="Caixa de esquiva">
+          <div id="dodge-projectiles" class="dodge-projectiles" aria-hidden="true"></div>
+          <img
+            src="assets/mask.png"
+            alt="Sua máscara"
+            id="dodge-player"
+            class="dodge-player"
+          />
+        </div>
+
+        <div id="dodge-status" class="status-line">WASD OU SETAS PARA MOVER A MÁSCARA</div>
+      </div>
+
+      <div id="dodge-dialogue-view" class="lore-dialogue-view is-hidden" aria-live="polite">
+        <p id="dodge-dialogue-text" class="lore-dialogue-text"></p>
+      </div>
+
+      <div id="dodge-dice-view" class="dice-view is-hidden">
+        <div class="defend-dice-inner">
+          <h2 id="dodge-dice-title" class="defend-dice-title">Esquive-se ou Morra</h2>
+
+          <div class="arcane-controls">
+            <div class="arcane-group">
+              <span class="arcane-label">DADO</span>
+              <div class="die-list" id="dodge-die-list">
+                <button type="button" class="die-btn" data-sides="4">D4</button>
+                <button type="button" class="die-btn" data-sides="6">D6</button>
+                <button type="button" class="die-btn" data-sides="8">D8</button>
+                <button type="button" class="die-btn" data-sides="10">D10</button>
+                <button type="button" class="die-btn" data-sides="12">D12</button>
+                <button type="button" class="die-btn is-selected" data-sides="20">D20</button>
+              </div>
+            </div>
+
+            <div class="arcane-group">
+              <label for="dodge-dice-count" class="arcane-label">QUANTIDADE</label>
+              <div class="count-box">
+                <button type="button" class="count-step" id="dodge-btn-dec" aria-label="Diminuir">−</button>
+                <input type="number" id="dodge-dice-count" class="count-input" min="1" max="30" value="1" />
+                <button type="button" class="count-step" id="dodge-btn-inc" aria-label="Aumentar">+</button>
+              </div>
+            </div>
+
+            <div class="dice-actions">
+              <button type="button" class="action-btn action-btn--framed" id="dodge-btn-roll">
+                LANÇAR
+              </button>
+            </div>
+
+            <div class="arcane-outcome is-hidden" id="dodge-arcane-outcome" aria-live="polite">
+              <span class="arcane-total" id="dodge-dice-total">—</span>
+              <div class="rolls-wrap" id="dodge-dice-rolls"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="heal-screen" class="screen" aria-label="Sua Cura">
+      <div class="screen-bar">
+        <button type="button" class="nav-link" id="btn-heal-return">← RETORNAR</button>
+      </div>
+
+      <div id="heal-game-view" class="heal-layout">
+        <div class="heal-left-col">
+          <p class="heal-prompt">
+            Clique repetidamente<br />
+            Espaço para Alcançar um<br />
+            nivel de cura.
+          </p>
+          <div id="heal-timer" class="heal-timer">TEMPO: 10.0S</div>
+          <div id="heal-tier-label" class="heal-tier-label">NÍVEL ATUAL: SEM CURA</div>
+          <div id="heal-status" class="status-line">ESPAÇO INICIA O TIMER DE 10S</div>
+        </div>
+
+        <div class="heal-center-col">
+          <div class="soul-gauge-wrap">
+            <div class="soul-gauge-track" role="meter" aria-label="Barra de Alma" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div id="heal-soul-fill" class="soul-gauge-fill"></div>
+
+              <div class="soul-level-line" style="bottom: 100%;" data-heal-mark="100">
+                <span class="soul-level-text">Todas as Máscaras</span>
+              </div>
+              <div class="soul-level-line" style="bottom: 82%;" data-heal-mark="82">
+                <span class="soul-level-text">3 Máscaras</span>
+              </div>
+              <div class="soul-level-line" style="bottom: 56%;" data-heal-mark="56">
+                <span class="soul-level-text">2 Máscaras</span>
+              </div>
+              <div class="soul-level-line" style="bottom: 28%;" data-heal-mark="28">
+                <span class="soul-level-text">1 Máscara</span>
+              </div>
+            </div>
+            <div id="heal-soul-pct" class="soul-gauge-pct">0%</div>
+          </div>
+        </div>
+
+        <aside class="charms-panel is-visible heal-charms-panel" aria-label="Charms de cura">
+          <span class="charms-title">Selecione seu Buff (Charms)</span>
+          <div class="charms-list" id="heal-charms-list"></div>
+          <p class="charms-note is-hidden" id="heal-charms-note" aria-live="polite"></p>
+        </aside>
+      </div>
+
+      <div id="heal-dialogue-view" class="lore-dialogue-view is-hidden" aria-live="polite">
+        <p id="heal-dialogue-text" class="lore-dialogue-text"></p>
+      </div>
+    </section>
+
+    <section id="flee-screen" class="screen" aria-label="Sua Fuga">
+      <div class="screen-bar">
+        <button type="button" class="nav-link" id="btn-flee-return">← RETORNAR</button>
+      </div>
+
+      <div id="flee-deck-view" class="flee-deck-view">
+        <header class="flee-header">
+          <h2 class="flee-title">O Destino em Cartas</h2>
+          <p class="flee-subtitle">
+            Tire até 6 cartas de um baralho de 24 cartas (até 2 trocas aleatórias), mas vire apenas 1 como resultado final.
+          </p>
+        </header>
+
+        <div class="flee-stage">
+          <button
+            type="button"
+            id="flee-deck-pile"
+            class="flee-deck-pile"
+            aria-label="Puxar carta do baralho de 24 cartas"
+          ></button>
+
+          <div id="flee-drawn-slots" class="flee-drawn-slots" aria-label="Cartas puxadas"></div>
+        </div>
+
+        <div id="flee-final-banner" class="flee-final-banner is-hidden" aria-live="polite">
+          <span class="flee-final-label">RESULTADO FINAL</span>
+          <strong id="flee-final-title" class="flee-final-title">—</strong>
+        </div>
+
+        <div id="flee-status" class="status-line">
+          PUXE ATÉ 6 CARTAS DO BARALHO — APENAS 1 PODE SER VIRADA — 2 TROCAS ALEATÓRIAS
+        </div>
+      </div>
+
+      <div id="flee-dialogue-view" class="lore-dialogue-view is-hidden" aria-live="polite">
+        <p id="flee-dialogue-text" class="lore-dialogue-text"></p>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/script.js"></script>
+  <script src="js/scriptdefesa.js"></script>
+  <script src="js/scriptesquiva.js"></script>
+  <script src="js/scriptcura.js"></script>
+  <script src="js/scriptfugir.js"></script>
+</body>
+</html>
